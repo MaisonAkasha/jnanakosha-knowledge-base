@@ -254,9 +254,14 @@ def transcrire(chemin, langue="fr", modele="auto", bloc_secondes=120):
         audio = vers_audio(str(chemin), d)
         sortie = Path(d) / "transcript"
         debut = time.time()
-        r = subprocess.run([v["binaire"], "-m", str(m), "-f", str(audio), "-l", langue or "auto", "-oj", "-of", str(sortie),
-                            "-t", str(v.get("threads") or os.cpu_count() or 4), "-np"],
-                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        cmd = [v["binaire"], "-m", str(m), "-f", str(audio), "-l", langue or "auto", "-oj", "-of", str(sortie),
+               "-t", str(v.get("threads") or os.cpu_count() or 4), "-np"]
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode != 0 and not str(v.get("backend", "")).startswith("cpu"):
+            # GPU engine but the GPU cannot be used here (busy, missing driver, virtual machine): same engine on the CPU.
+            dire(f"the {v['backend']} GPU could not be used; transcribing on the CPU instead")
+            r = subprocess.run([*cmd, "-ng"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+            v = dict(v, backend=f"{v['backend']} built, ran on CPU")
         if r.returncode != 0:
             sys.exit(f"whisper.cpp failed: {r.stderr[-600:]}")
         duree_calcul = time.time() - debut
