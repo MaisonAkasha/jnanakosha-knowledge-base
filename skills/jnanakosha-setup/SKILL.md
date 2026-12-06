@@ -53,7 +53,7 @@ Fill in `$K/jnanakosha.json` (a copy of `$KIT/template/jnanakosha.example.json`)
 
 Then:
 - `cd "$K" && python3 outils/theme.py catalogue` (creates the empty map);
-- `python3 outils/sens.py --installer`: turns on the optional **meaning index** (finds passages that say the same thing in other words, even in English for French sources). It is local and free: a private Python environment plus a 135 MB model, downloaded once. If no Python on the machine can run it, it says so and Jñānakośa keeps keyword search: tell the user in one line, it is not an error;
+- `python3 outils/sens.py --installer`: turns on the optional **meaning index** (finds passages that say the same thing in other words, even in English for French sources). It is local and free: a private Python environment (about 160 MB) plus a 135 MB model, downloaded once. If no Python on the machine can run it, it says so and Jñānakośa keeps keyword search: tell the user in one line, it is not an error;
 - `git init -q && git add -A && git commit -qm "Jñānakośa created"`;
 - if a backup is wanted and `gh` is signed in: `gh repo create <name> --private --source . --push`. Always **private**. Without `gh`, explain how to do it later.
 

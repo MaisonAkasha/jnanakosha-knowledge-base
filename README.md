@@ -90,7 +90,7 @@ Then restart your agent and type `/jnanakosha-setup`. It asks a few questions (f
 | Keyword search | BM25, accents ignored, French and English, over sources and fiches | Always available. Returns ~300-word passages with page, time or word range. |
 | Meaning index (optional) | multilingual-e5-small (MIT), ONNX 8-bit, run by onnxruntime in a private venv | Finds passages that say the same thing in other words, across French and English; combined with keywords. Turned on by `/jnanakosha-setup` when a Python on the machine has onnxruntime wheels (Apple silicon, Linux, Windows; on this Intel Mac it used macOS's own Python 3.9). Otherwise keyword search only, shown by `etat.py`. |
 
-Downloads, once: whisper.cpp source 10 MB (or prebuilt binaries: 4 to 22 MB on CPU, 735 MB for Windows CUDA), the cmake build tool 57 MB only if cmake is missing (temporary), the speech model, and 135 MB plus about 60 MB of Python packages for the meaning index.
+Downloads, once: whisper.cpp source 10 MB (or prebuilt binaries: 4 to 22 MB on CPU, 735 MB for Windows CUDA), the cmake build tool 57 MB only if cmake is missing (temporary), the speech model, and for the meaning index a 135 MB model plus about 160 MB of Python packages (onnxruntime, tokenizers, numpy) in a private folder.
 
 ## Good to know
 
