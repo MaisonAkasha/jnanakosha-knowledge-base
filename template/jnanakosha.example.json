@@ -4,7 +4,7 @@
   "langue": "fr",
   "voix": "my-voice",
   "nommer_auteurs_en_public": false,
-  "modele_transcription": "base",
+  "modele_transcription": "auto",
   "confiance": {
     "1": "Mes sources de référence (livres, formations payées) et mes propres notes",
     "2": "Articles sérieux et sources reconnues",

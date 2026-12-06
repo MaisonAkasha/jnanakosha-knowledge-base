@@ -23,11 +23,14 @@ Infer the use from the request:
 
 ## Search: go down the layers, never reread everything
 
+**Commands on each OS.** The commands below are written for macOS and Linux. On Windows (PowerShell): use `python` (or `py -3`) instead of `python3`, `$K = Get-Content "$HOME\.config\jnanakosha\path"` instead of `K=$(cat ~/.config/jnanakosha/path)`, and `cd $K`. All the tools are Python and behave the same on every OS.
+
+
 1. `bibliotheque/CATALOGUE.md`: which themes cover the subject.
 2. `bibliotheque/themes/<theme>.md`: the essentials, figures, and [Fn] references to fiches.
 3. The fiches cited (`bibliotheque/fiches/…`), plus others found with the keyword search:
-   - `python3 outils/chercher.py "<question>" -n 10`: keywords, accents ignored, over sources and fiches;
-   - there is no meaning-based search in this local edition, so **run 2 or 3 searches**: the user's words, then synonyms and close terms, then the other language (French/English). Add `--large` to catch word families (respir → respiration, respiratoire);
+   - `python3 outils/chercher.py "<question>" -n 10`: over sources and fiches. The first line says the mode: « keywords + meaning index » (finds passages in other words and in the other language) or « keywords only »;
+   - in « keywords only » mode, **run 2 or 3 searches**: the user's words, then synonyms and close terms, then the other language (French/English). `--large` catches word families (respir → respiration, respiratoire). In both modes, a figure or name is best found with keywords (`--mots`);
    - `'"exact phrase" other words'`: the quoted phrase must appear;
    - `--confiance 2`: leaves trust level 3 out; `--ou sources` or `--ou fiches`: one layer only; `--complet`: the whole ~300-word passage;
    - `grep -ril '<word>' sources bibliotheque/fiches`: exact word.

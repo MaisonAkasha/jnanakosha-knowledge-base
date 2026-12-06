@@ -9,14 +9,16 @@ A personal knowledge base of sources (books, courses, studies, articles, videos,
 3. `bibliotheque/fiches/`: one fiche per source (summary, ideas with quotes checked word for word and their page or time, exact figures, nuances). Index: `bibliotheque/fiches.json`.
 4. `sources/`: the original texts. Never modified. A correction is added as a note (`sources/notes/`, trust 1).
 
-## Tools (`python3 outils/<tool>.py`, standard library only, all local)
+## Tools (`python3 outils/<tool>.py`, Python 3.10+, macOS, Linux and Windows, all local)
 
 - `ajouter.py`: adds a PDF, a web page, a text, or an audio/video file (transcribed locally by whisper.cpp).
-- `transcrire.py`: the local transcription engine (`--verifier`, `--installer`).
+- `transcrire.py`: the local transcription engine, picked for the machine (`--verifier`, `--installer`, `--modele`).
+- `materiel.py`: what the machine has (OS, cores, GPU) and the transcription plan.
+- `sens.py`: the optional local meaning index (`--installer`, `--etat`).
 - `etat.py`: what is left to summarise; `etat.py lire UID` prints one unit.
 - `fiche.py UID fiche.json`: saves a fiche and checks every quote in the original text.
 - `theme.py dossier|ecrire|catalogue|nouveau`: theme pages and catalogue.
-- `chercher.py "question"`: keyword search over sources and fiches (`--large` for word families).
+- `chercher.py "question"`: search over sources and fiches: keywords, plus the meaning index when installed (`--mots`, `--sens`, `--large`, `--indexer`).
 
 ## Rules
 

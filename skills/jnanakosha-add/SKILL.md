@@ -9,6 +9,9 @@ description: "Add sources to the user's Jñānakośa knowledge base (PDF, e-book
 
 ## 1. What is added
 
+**Commands on each OS.** The commands below are written for macOS and Linux. On Windows (PowerShell): use `python` (or `py -3`) instead of `python3`, `$K = Get-Content "$HOME\.config\jnanakosha\path"` instead of `K=$(cat ~/.config/jnanakosha/path)`, and `cd $K`. All the tools are Python and behave the same on every OS.
+
+
 For each item, determine these 4 things, and ask only what is unclear:
 - **the type**: PDF, link, audio or video, pasted text, folder of files;
 - **the title**;
@@ -23,11 +26,11 @@ Pasted text in the conversation: first write it to `tmp/<title>.md`.
 python3 outils/ajouter.py --pdf "<file.pdf>" --titre "<title>" --auteur "<author>" --confiance 1
 python3 outils/ajouter.py --url "<link>" --confiance 2           # title and author read from the page if absent
 python3 outils/ajouter.py --texte "tmp/<f>.md" --titre "<title>" --auteur "<the user>" --dossier notes --confiance 1
-python3 outils/ajouter.py --media "<talk.m4a or video.mp4>" --titre "<title>" --auteur "<author>" [--langue fr] [--modele small]
+python3 outils/ajouter.py --media "<talk.m4a or video.mp4>" --titre "<title>" --auteur "<author>" [--langue fr] [--modele auto|base|small|medium|turbo|large-v3-turbo]
 ```
 - `--remplacer` redoes a source that already exists, for example a new edition of a book.
-- **Audio and video** are transcribed locally by whisper.cpp. The first time, it builds the engine (about 2 minutes) and downloads the model: tell the user before. Speed on a 2018 Intel MacBook: `base` about 4 times faster than real time (1 hour ≈ 15 minutes), `small` about 1.7 times (1 hour ≈ 35 minutes). For a long recording, run it in the background and say how long it will take. The transcript carries a `<!-- time hh:mm:ss -->` marker every ~2 minutes, so quotes point to a moment.
-  - webm, mkv, ogg, opus, avi: need `ffmpeg` (used automatically if present), or a conversion to mp4/m4a. Say so instead of failing silently.
+- **Audio and video** are transcribed locally by whisper.cpp, with the model chosen for this machine (`modele_transcription` in `jnanakosha.json`, `auto` by default; `python3 outils/transcrire.py --verifier` shows the plan). The first time, it builds or downloads the engine (1 to 2 minutes) and downloads the model: tell the user before. Measured on a 2018 Intel MacBook Pro (4 cores, CPU): `base` about 8 times faster than real time (1 hour ≈ 8 minutes), `small` about 2.7 times (1 hour ≈ 22 minutes). Apple silicon and NVIDIA GPUs are much faster. For a long recording, run it in the background and say how long it will take. The transcript carries a `<!-- time hh:mm:ss -->` marker every ~2 minutes, so quotes point to a moment.
+  - Without ffmpeg: wav, mp3, flac work everywhere; on macOS also m4a, aac, aiff, caf, mov, mp4, m4v. Anything else (webm, mkv, ogg, opus, avi, or video on Windows/Linux) needs `ffmpeg`, used automatically when installed, or a conversion to mp3. Say so instead of failing silently.
   - Speech recognition makes mistakes (names, numbers, technical words). Tell the user the transcript is automatic; fix nothing in `sources/`, add a correction note if needed.
 - A scanned PDF, without text, is refused. Say so, and offer text recognition (OCR) before adding it again.
 - A page behind a login cannot be read: ask for a copy-paste or a PDF.
@@ -71,6 +74,7 @@ For each unit:
 ## 5. Finish
 
 - `python3 outils/theme.py catalogue`.
+- `python3 outils/chercher.py --indexer`: refreshes the meaning index (and turns it on if it can be installed). If it reports that the index is unavailable here, keyword search is used: nothing to do.
 - `git add -A && git commit -qm "Added: <titles>"`, then `git push -q` if there is an online repository (`git remote` not empty).
 - `tmp/` is ignored by git: leave its files, they are overwritten next time. To clear it, move them to the Bin (`trash tmp/*` on macOS 14 or later), never delete them for good.
 

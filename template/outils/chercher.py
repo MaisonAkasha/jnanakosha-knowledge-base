@@ -1,24 +1,30 @@
-"""Search Jñānakośa by keywords: original sources and fiches. Free, local, standard library only.
+"""Search Jñānakośa: original sources and fiches. Free and local.
 
   python3 outils/chercher.py "my question" [-n 10] [--confiance 2] [--ou tout|sources|fiches] [--complet]
-  python3 outils/chercher.py "my question" --large      also matches word families (respir -> respiration, respiratoire...)
+  python3 outils/chercher.py "my question" --large      keywords also match word families (respir -> respiration...)
   python3 outils/chercher.py "\"exact phrase\" other words"   a quoted phrase must appear as written (accents ignored)
+  python3 outils/chercher.py "my question" --mots       keywords only
+  python3 outils/chercher.py "my question" --sens       meaning only (needs the meaning index)
+  python3 outils/chercher.py --indexer                  turn on / refresh the optional meaning index (outils/sens.py)
 
-Accent-insensitive, French and English (stop words dropped, plurals and common endings folded).
-Ranked with BM25 (term frequency weighted by rarity). Each result gives the source, where it is
-(page, time in a recording, or passage and word range) and a ~300-word passage, to check before quoting.
-
-There is no meaning-based (embedding) search in this local edition: to catch a passage that uses other
-words, run 2 or 3 searches with synonyms and rephrasings, in French and in English. `--sens` is kept as an
-alias of `--large` so older instructions still work; `--indexer` does nothing (no index to build).
+Keyword search (always available, standard library only): accent-insensitive, French and English (stop words
+dropped, plurals and common endings folded), ranked with BM25.
+Meaning index (optional, local, see outils/sens.py): finds passages that say the same thing in other words, across
+French and English. When it is installed, the default search combines both rankings (reciprocal rank fusion);
+when it is not, the search is keywords only, and it is worth running 2 or 3 searches with synonyms.
+Each result gives the source, where it is (page, time in a recording, or passage and word range) and a ~300-word
+passage, to check before quoting.
 """
 import argparse
+import hashlib
 import math
 import re
 import sys
+import time
 import unicodedata
 from collections import Counter
 
+import sens
 from commun import BIB, DECOUPE, MARQUEUR, SOURCES, entete, lieu, lire_index
 
 VIDES = set("""
@@ -125,39 +131,39 @@ def extrait(texte, cibles, taille=700):
     return texte[:taille] + "..."
 
 
-def chercher(q, n, conf_max, ou, large, complet):
+def ident(p):
+    return hashlib.sha1((p["chemin"] + "|" + p["ou"] + "|" + p["texte"]).encode("utf-8")).hexdigest()[:16]
+
+
+def tous_passages(ou):
     ps = []
     if ou in ("tout", "sources"):
         ps += list(passages_sources())
     if ou in ("tout", "fiches"):
         ps += list(passages_fiches())
-    if not ps:
-        sys.exit("Jñānakośa has no source yet (or none in this layer).")
-    phrases = [sans_accents(x) for x in re.findall(r'"([^"]+)"', q)]
-    termes = list(dict.fromkeys(mots(q)))
-    if not termes:
-        sys.exit("The question only has stop words: add the words that matter.")
+    for p in ps:
+        p["id"] = ident(p)
+    return ps
 
+
+def par_mots(ps, termes, large):
+    """BM25 scores {index: score} and the set of matched word stems (for the extract)."""
     docs = [Counter(mots(p["titre"] + " " + p["texte"])) for p in ps]
     longueurs = [sum(d.values()) for d in docs]
     moy = sum(longueurs) / len(longueurs) or 1
     vocab = set().union(*docs)
-
-    # Each query term -> the document words that count as a match (itself, or its word family with --large).
-    familles = {}
+    familles = {}  # each query term -> the document words that count as a match (its word family with --large)
     for t in termes:
         if large and len(t) >= 4 and not t.isdigit():
             prefixe = t if len(t) <= 5 else t[: max(5, len(t) - 2)]
             familles[t] = {v for v in vocab if v.startswith(prefixe)} or {t}
         else:
             familles[t] = {t}
-    cibles = set().union(*familles.values())
-
     N = len(ps)
     df = {t: sum(1 for d in docs if any(v in d for v in familles[t])) for t in termes}
     k1, b = 1.2, 0.75
-    classes = []
-    for p, d, L in zip(ps, docs, longueurs):
+    scores = {}
+    for i, (d, L) in enumerate(zip(docs, longueurs)):
         s, trouves = 0.0, 0
         for t in termes:
             tf = sum(d.get(v, 0) for v in familles[t])
@@ -166,24 +172,62 @@ def chercher(q, n, conf_max, ou, large, complet):
             trouves += 1
             idf = math.log(1 + (N - df[t] + 0.5) / (df[t] + 0.5))
             s += idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * L / moy))
-        if not s:
-            continue
-        s *= (1 + trouves) / (1 + len(termes))  # favour passages that hold more of the question's words
-        if phrases:
+        if s:
+            scores[i] = s * (1 + trouves) / (1 + len(termes))  # favour passages holding more of the question's words
+    return scores, set().union(*familles.values()) if familles else set()
+
+
+def chercher(q, n, conf_max, ou, large, complet, mode):
+    ps = tous_passages(ou)
+    if not ps:
+        sys.exit("Jñānakośa has no source yet (or none in this layer).")
+    phrases = [re.sub(r"\s+", " ", sans_accents(x)) for x in re.findall(r'"([^"]+)"', q)]
+    termes = list(dict.fromkeys(mots(q)))
+    if not termes and mode != "sens":
+        sys.exit("The question only has stop words: add the words that matter.")
+
+    def garde(p):
+        if p["confiance"] > conf_max:
+            return False
+        if phrases:  # a quoted phrase is required
             plat = re.sub(r"\s+", " ", sans_accents(p["texte"]))
-            presentes = sum(1 for ph in phrases if re.sub(r"\s+", " ", ph) in plat)
-            if not presentes:
-                continue  # a quoted phrase is required
-            s *= 1 + presentes
-        if p["confiance"] <= conf_max:
-            classes.append((s, p))
-    classes.sort(key=lambda x: -x[0])
+            return any(ph in plat for ph in phrases)
+        return True
+
+    m_scores, cibles = par_mots(ps, termes, large) if mode != "sens" and termes else ({}, set())
+    s_scores = {}
+    if mode in ("auto", "sens"):
+        sims = sens.scores(q, [{"id": p["id"], "texte": p["texte"]} for p in ps])
+        if sims is None:
+            if mode == "sens":
+                print("(meaning index not available here: keywords instead. " + sens.etat() + ")")
+                m_scores, cibles = par_mots(ps, termes, large)
+            mode = "mots"
+        else:
+            s_scores = {i: sims.get(p["id"], 0.0) for i, p in enumerate(ps)}
+
+    rang_m = [i for i in sorted(m_scores, key=lambda i: -m_scores[i]) if garde(ps[i])]
+    rang_s = [i for i in sorted(s_scores, key=lambda i: -s_scores[i]) if garde(ps[i])][:50]
+    if mode == "auto" and s_scores:
+        print("(search: keywords + meaning index)")
+        fusion = Counter()
+        for rang in (rang_m, rang_s):
+            for r, i in enumerate(rang):
+                fusion[i] += 1 / (60 + r)
+        classes = [(fusion[i] * 100, i) for i in sorted(fusion, key=lambda i: -fusion[i])]
+    elif mode == "sens":
+        print("(search: meaning index only)")
+        classes = [(s_scores[i], i) for i in rang_s]
+    else:
+        print("(search: keywords only)")
+        classes = [(m_scores[i] * (1 + sum(1 for ph in phrases if ph in sans_accents(ps[i]["texte"]))), i) for i in rang_m]
 
     if not classes:
-        print("No passage holds these words. Try synonyms, the other language (French/English), or --large.")
+        print("No passage found. Try synonyms, the other language (French/English), or --large.")
         return
     vus = Counter()
-    for score, p in classes:
+    for score, i in classes:
+        p = ps[i]
         if vus[p["chemin"]] >= 2:  # at most 2 passages per file, to vary
             continue
         vus[p["chemin"]] += 1
@@ -195,23 +239,32 @@ def chercher(q, n, conf_max, ou, large, complet):
             break
 
 
+def indexer():
+    """Install the meaning index if possible, then index every passage of sources and fiches."""
+    if not sens.pret() and not sens.installer():
+        return
+    ps = tous_passages("tout")
+    debut = time.time()
+    r = sens.scores("", [{"id": p["id"], "texte": p["texte"]} for p in ps])
+    if r is not None:
+        print(f"meaning index up to date: {len(ps)} passages ({time.time() - debut:.0f} s)")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("question", nargs="?")
     ap.add_argument("-n", type=int, default=10)
     ap.add_argument("--confiance", type=int, default=3, help="highest trust level kept (2 leaves level 3 out)")
     ap.add_argument("--ou", default="tout", choices=["tout", "sources", "fiches"], help="which layer to search")
-    ap.add_argument("--large", action="store_true", help="match word families too")
-    ap.add_argument("--sens", action="store_true", help="alias of --large (no embeddings in the local edition)")
+    ap.add_argument("--large", action="store_true", help="keywords also match word families")
+    ap.add_argument("--mots", action="store_true", help="keywords only")
+    ap.add_argument("--sens", action="store_true", help="meaning index only (falls back to keywords if not installed)")
     ap.add_argument("--complet", action="store_true", help="print the whole ~300-word passage")
-    ap.add_argument("--indexer", action="store_true", help="no-op: keyword search needs no index")
+    ap.add_argument("--indexer", action="store_true", help="install (if possible) and refresh the meaning index")
     a = ap.parse_args()
     if a.indexer:
-        print("Nothing to index: the local edition searches the files directly.")
+        indexer()
     elif a.question:
-        if a.sens:
-            print("(local edition: no meaning-based search; using --large word families. "
-                  "Also try synonyms and the other language.)")
-        chercher(a.question, a.n, a.confiance, a.ou, a.large or a.sens, a.complet)
+        chercher(a.question, a.n, a.confiance, a.ou, a.large, a.complet, "sens" if a.sens else "mots" if a.mots else "auto")
     else:
         ap.print_help()

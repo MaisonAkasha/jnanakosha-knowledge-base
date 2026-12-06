@@ -4,7 +4,7 @@
 
 Jñānakośa (ज्ञानकोश): in Sanskrit, *jñāna* is knowledge and *kośa* a store or treasury (its first meaning is a sheath or casing, as in the five kośas of yoga; it also names collections of words, as in the classical lexicon Amarakośa). In Buddhist Sanskrit, *jñānakośa* is rendered in Chinese as 慧寶, "treasure of wisdom" (source: wisdomlib.org).
 
-Jñānakośa turns your books, courses, studies, articles, videos and notes into a layered knowledge base that your AI agent reads before it writes. Local transcription with Whisper (whisper.cpp), local keyword search, no paid API, no account, no key.
+Jñānakośa turns your books, courses, studies, articles, videos and notes into a layered knowledge base that your AI agent reads before it writes. Local transcription with Whisper (whisper.cpp, on the GPU when there is one), local keyword search plus an optional local meaning index, no paid API, no account, no key. Works on macOS, Linux and Windows.
 
 - `/jnanakosha écris un post sur …`: a text **in your voice**, built only on your sources;
 - `/jnanakosha est-ce vrai que … ?`: a fact-check verdict (true, false, it depends, or "Jñānakośa doesn't cover it"), with its sources;
@@ -14,8 +14,8 @@ Nothing is invented. Every figure comes from one of your sources, and the agent 
 
 ## Free and private by design
 
-- **Your sources and recordings never leave your computer.** Audio and video are transcribed on your machine by [whisper.cpp](https://github.com/ggml-org/whisper.cpp); search runs on your files with Python's standard library.
-- **No paid service, no API key.** The only downloads are the whisper.cpp source code and one speech model, both pinned to an exact version and checked against a SHA-256 checksum, the first time you add a recording.
+- **Your sources and recordings never leave your computer.** Audio and video are transcribed on your machine by [whisper.cpp](https://github.com/ggml-org/whisper.cpp); search runs on your files, and the optional meaning index runs a small embedding model on your machine.
+- **No paid service, no API key.** The only downloads are the transcription engine and its speech model (the first time you add a recording), and the meaning-index model if you turn it on. Each file is pinned to an exact version and checked against a SHA-256 checksum. After that, nothing goes online.
 - **Nothing installed system-wide, no admin password.** The engine lives in `~/.local/share/jnanakosha-knowledge-base/`.
 - The only optional online step is a **private** GitHub backup of your Jñānakośa, if you choose it.
 
@@ -49,11 +49,26 @@ Jñānakośa is a library of knowledge sources. It is not a project manager or a
 
 ## Install (once)
 
-You need [Claude Code](https://claude.com/claude-code) (or Codex), `git` and `python3` (3.9+). For audio and video on a Mac: the Xcode command line tools (`xcode-select --install`), used once to build whisper.cpp.
+You need [Claude Code](https://claude.com/claude-code) (or Codex), `git` and Python 3.10 or later.
+
+### macOS
 
 1. Put this folder in `~/.agents/skills/jnanakosha-knowledge-base` (or anywhere you like).
-2. Tell your agent "install Jñānakośa", or run `bash installer.sh`. It links the 4 skills for Claude Code and Codex. It never overwrites a skill that is not its own.
-3. Restart your agent and type `/jnanakosha-setup`. It asks a few questions (field, themes, trust levels), creates your Jñānakośa and starts the voice interview.
+2. Tell your agent "install Jñānakośa", or run `bash installer.sh`.
+3. For audio and video: the Xcode command line tools (`xcode-select --install`), used once to build whisper.cpp. On Apple silicon it is built with Metal and uses the GPU.
+
+### Linux
+
+1. Same folder, then `bash installer.sh`.
+2. For audio and video: a C++ compiler and make (`sudo apt install build-essential` on Debian/Ubuntu). With an NVIDIA GPU and the CUDA toolkit (`nvcc`), whisper.cpp is built with CUDA; with the Vulkan SDK (`glslc`), with Vulkan; otherwise for the CPU. Without a compiler, the official prebuilt CPU binary is used. `ffmpeg` (`sudo apt install ffmpeg`) adds every audio and video format.
+
+### Windows
+
+1. Install Python from [python.org](https://www.python.org/downloads/windows/) (tick "Add python.exe to PATH").
+2. Put this folder in `%USERPROFILE%\.agents\skills\jnanakosha-knowledge-base`, then in PowerShell: `powershell -ExecutionPolicy Bypass -File installer.ps1`. It creates directory junctions (no admin rights).
+3. Audio and video use the official prebuilt whisper.cpp binaries: the CUDA build when an NVIDIA GPU is found, otherwise the CPU build with OpenBLAS. For video files, install `ffmpeg` (e.g. `winget install Gyan.FFmpeg`); wav, mp3 and flac work without it.
+
+Then restart your agent and type `/jnanakosha-setup`. It asks a few questions (field, themes, trust levels), creates your Jñānakośa, offers the meaning index and starts the voice interview. The installers never overwrite a skill that is not their own.
 
 ## The 4 skills
 
@@ -68,12 +83,14 @@ You need [Claude Code](https://claude.com/claude-code) (or Codex), `git` and `py
 
 | Task | How | Notes |
 |---|---|---|
-| Audio and video transcription | whisper.cpp v1.9.6, model `base` (148 MB) or `small` (488 MB) | Built in about 1.5 minutes on first use. On a 2018 Intel MacBook Pro (i5, 4 cores): `base` ≈ 4× faster than real time (1 h ≈ 15 min), `small` ≈ 1.7× (1 h ≈ 35 min), better for French. Apple Silicon is much faster. |
-| Audio/video formats | macOS `afconvert` / `avconvert` | mp3, m4a, aac, wav, aiff, caf, flac, mov, mp4, m4v. webm, mkv, ogg, opus, avi need `ffmpeg` (used automatically if present) or a conversion first. |
-| PDF | `pdftotext` if present, else the macOS PDFKit reader built once with clang, else `pypdf` | Scanned PDFs need text recognition (OCR) first. |
-| Search | Keyword search (BM25), accents ignored, French and English, over sources and fiches | Returns ~300-word passages with page, time or word range. No meaning-based search: the agent runs a few searches with synonyms instead. |
+| Transcription | whisper.cpp v1.9.6, chosen for your machine | macOS Apple silicon: built with Metal, model `turbo`. macOS Intel: CPU build, model `base` (`small` with 8+ cores). Linux: CUDA, Vulkan or CPU build (prebuilt binary without a compiler). Windows: official prebuilt CUDA or CPU/OpenBLAS binaries. Threads = physical cores. Any model can be chosen: `base` 148 MB, `small` 488 MB, `medium` 1.5 GB, `turbo` (large-v3-turbo, 5-bit) 574 MB, `large-v3-turbo` 1.6 GB. |
+| Measured speed | 2018 Intel MacBook Pro, i5 4 cores, CPU | 2 min 37 s of French speech: `base` 19 s (≈ 8× real time, 1 h ≈ 8 min), `small` 58 s (≈ 2.7×, 1 h ≈ 22 min). Build: about 75 s. Apple silicon and NVIDIA GPUs are much faster. |
+| Audio/video formats | macOS `afconvert`/`avconvert`, `ffmpeg` if present, whisper.cpp's own decoder | Everywhere: wav, mp3, flac. macOS also m4a, aac, aiff, caf, mov, mp4, m4v. Other formats, and video on Windows/Linux, need `ffmpeg`. |
+| PDF | `pdftotext` if present, else the macOS PDFKit reader built once with clang, else pypdf in a private hash-pinned venv | Scanned PDFs need text recognition (OCR) first. |
+| Keyword search | BM25, accents ignored, French and English, over sources and fiches | Always available. Returns ~300-word passages with page, time or word range. |
+| Meaning index (optional) | multilingual-e5-small (MIT), ONNX 8-bit, run by onnxruntime in a private venv | Finds passages that say the same thing in other words, across French and English; combined with keywords. Turned on by `/jnanakosha-setup` when a Python on the machine has onnxruntime wheels (Apple silicon, Linux, Windows; on this Intel Mac it used macOS's own Python 3.9). Otherwise keyword search only, shown by `etat.py`. |
 
-Downloads, once: whisper.cpp source 10 MB, the cmake build tool 57 MB (only if cmake is missing; kept in a temporary folder), model 148 MB (`base`) or 488 MB (`small`). Disk use afterwards: about 160 MB with `base`, 640 MB with both models.
+Downloads, once: whisper.cpp source 10 MB (or prebuilt binaries: 4 to 22 MB on CPU, 735 MB for Windows CUDA), the cmake build tool 57 MB only if cmake is missing (temporary), the speech model, and 135 MB plus about 60 MB of Python packages for the meaning index.
 
 ## Good to know
 

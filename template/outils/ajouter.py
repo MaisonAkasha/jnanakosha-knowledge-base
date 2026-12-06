@@ -3,19 +3,22 @@
   python3 outils/ajouter.py --pdf book.pdf   --titre "..." --auteur "..." [--confiance 1]
   python3 outils/ajouter.py --url https://... [--titre ...] [--auteur ...]
   python3 outils/ajouter.py --texte note.md  --titre "..." --auteur "Me" --dossier notes --confiance 1
-  python3 outils/ajouter.py --media talk.m4a --titre "..." --auteur "..." [--langue fr] [--modele base|small]
+  python3 outils/ajouter.py --media talk.m4a --titre "..." --auteur "..." [--langue fr] [--modele auto|base|small|medium|turbo|large-v3-turbo]
 Options: --dossier (sub-folder of sources/), --date, --confiance 1|2|3 (default 2), --remplacer.
 Writes sources/<dossier>/<title>.md, then shows the next step: outils/etat.py.
 
 Everything runs on this computer. Audio and video are transcribed locally by whisper.cpp (outils/transcrire.py):
 the recording never leaves the machine. PDFs are read with pdftotext if present, otherwise with the macOS
-PDFKit reader built locally with clang on first use, otherwise with pypdf if it is installed.
+PDFKit reader built locally with clang on first use, otherwise with pypdf (installed on first use into a private,
+hash-pinned venv: this is the path on Windows and on Linux without poppler).
 """
 import argparse
+import json
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.request
 from datetime import date
 from html.parser import HTMLParser
@@ -57,28 +60,59 @@ def lecteur_pdfkit():
     src = MOTEUR / "pdftexte.m"
     src.write_text(LECTEUR_PDF_SRC)
     r = subprocess.run(["clang", "-fobjc-arc", "-O2", "-framework", "Foundation", "-framework", "PDFKit",
-                        str(src), "-o", str(binaire)], capture_output=True, text=True)
+                        str(src), "-o", str(binaire)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return str(binaire) if r.returncode == 0 else None
+
+
+# pypdf, pure Python, pinned by hash (typing_extensions is only needed on Python 3.10).
+PYPDF_REQ = ("pypdf==7.2.0 --hash=sha256:5edb9b033dd55cecead9303370e6854c1a3b979669bde1c46024cde0228405b1\n"
+             "typing_extensions==4.16.0 ; python_version < \"3.11\" "
+             "--hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8\n")
+LIRE_PYPDF = "import json,sys\nfrom pypdf import PdfReader\nprint(json.dumps([(p.extract_text() or '') for p in PdfReader(sys.argv[1]).pages]))"
+
+
+def pages_pypdf(chemin):
+    """Pages of a PDF with pypdf: the installed one if any, else a private venv made once (no admin rights)."""
+    try:
+        from pypdf import PdfReader
+        return [(p.extract_text() or "") for p in PdfReader(chemin).pages]
+    except ImportError:
+        pass
+    venv = MOTEUR / "pdf-venv"
+    py = venv / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    if not py.exists():
+        print("installing pypdf 7.2.0 into a private venv (once)", file=sys.stderr)
+        MOTEUR.mkdir(parents=True, exist_ok=True)
+        tmp = Path(tempfile.mkdtemp(dir=MOTEUR, prefix="pdf-venv-"))
+        subprocess.run([sys.executable, "-m", "venv", str(tmp)], check=True)
+        req = tmp / "requirements.txt"
+        req.write_text(PYPDF_REQ, encoding="utf-8")
+        tpy = tmp / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+        r = subprocess.run([str(tpy), "-m", "pip", "install", "--quiet", "--disable-pip-version-check",
+                            "--only-binary", ":all:", "--require-hashes", "-r", str(req)])
+        if r.returncode != 0:
+            sys.exit("Cannot read this PDF: no pdftotext, no PDFKit reader, and pypdf could not be installed (no internet?).")
+        tmp.rename(venv)
+    r = subprocess.run([str(py), "-c", LIRE_PYPDF, chemin], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        sys.exit(f"pypdf could not read this PDF: {r.stderr[-300:]}")
+    return json.loads(r.stdout)
 
 
 def depuis_pdf(chemin):
     pages = None
     if shutil.which("pdftotext"):
-        r = subprocess.run(["pdftotext", "-enc", "UTF-8", chemin, "-"], capture_output=True, text=True)
+        r = subprocess.run(["pdftotext", "-enc", "UTF-8", chemin, "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode == 0:
             pages = r.stdout.split("\f")
     if pages is None and (lecteur := lecteur_pdfkit()):
-        r = subprocess.run([lecteur, chemin], capture_output=True, text=True)
+        r = subprocess.run([lecteur, chemin], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode == 0:
             pages = r.stdout.split("\f")
             if pages and not pages[-1].strip():
                 pages = pages[:-1]
     if pages is None:
-        try:
-            from pypdf import PdfReader
-        except ImportError:
-            sys.exit("Cannot read this PDF: no pdftotext, no macOS PDFKit reader (needs clang), no pypdf.")
-        pages = [(p.extract_text() or "") for p in PdfReader(chemin).pages]
+        pages = pages_pypdf(chemin)
     out = []
     for i, t in enumerate(pages, 1):
         t = re.sub(r"(\w)-\n(\w)", r"\1\2", t)  # rejoin words cut at line end (récupé-\nration)
@@ -187,7 +221,8 @@ def main():
     ap.add_argument("--confiance", type=int, default=2, choices=[1, 2, 3])
     ap.add_argument("--remplacer", action="store_true")
     ap.add_argument("--langue", help="language spoken in the recording (default: 'langue' of jnanakosha.json, else fr; 'auto' to detect)")
-    ap.add_argument("--modele", choices=["base", "small"], help="whisper model (default: 'modele_transcription' of jnanakosha.json, else base)")
+    ap.add_argument("--modele", choices=["auto", "base", "small", "medium", "turbo", "large-v3-turbo"],
+                    help="whisper model (default: 'modele_transcription' of jnanakosha.json, else auto = best for this machine)")
     a = ap.parse_args()
 
     if a.pdf:
@@ -201,7 +236,7 @@ def main():
             c = config()
         except (OSError, ValueError):
             c = {}
-        texte, meta = depuis_media(a.media, a.langue or c.get("langue") or "fr", a.modele or c.get("modele_transcription") or "base")
+        texte, meta = depuis_media(a.media, a.langue or c.get("langue") or "fr", a.modele or c.get("modele_transcription") or "auto")
         dossier = a.dossier or "videos"
     else:
         texte, meta = Path(a.texte).read_text(encoding="utf-8").strip(), {}

@@ -6,7 +6,13 @@ import json
 import os
 import re
 import unicodedata
+import sys
 from pathlib import Path
+
+# Accented text (Jñānakośa, French) must print on every console, including Windows code pages and pipes.
+for _flux in (sys.stdout, sys.stderr):
+    if hasattr(_flux, "reconfigure"):
+        _flux.reconfigure(encoding="utf-8", errors="replace")
 
 RACINE = Path(__file__).resolve().parent.parent
 SOURCES = RACINE / "sources"
@@ -72,12 +78,12 @@ def ecrire_index(d):
 
 
 def lire_a_refaire():
-    return set(json.loads(A_REFAIRE.read_text())) if A_REFAIRE.exists() else set()
+    return set(json.loads(A_REFAIRE.read_text(encoding="utf-8"))) if A_REFAIRE.exists() else set()
 
 
 def ecrire_a_refaire(s):
     BIB.mkdir(exist_ok=True)
-    A_REFAIRE.write_text(json.dumps(sorted(s), ensure_ascii=False))
+    A_REFAIRE.write_text(json.dumps(sorted(s), ensure_ascii=False), encoding="utf-8")
 
 
 def confiance(meta):

@@ -5,7 +5,9 @@
 """
 import sys
 
+import sens
 from commun import config, lire_a_refaire, lire_index, unites
+from transcrire import installe
 
 
 def etat():
@@ -22,6 +24,10 @@ def etat():
         print("\nEvery source has its fiche.")
     a = lire_a_refaire()
     print(f"\nThemes to redo: {', '.join(sorted(a)) if a else 'none'}")
+    print(f"\nSearch mode: {sens.etat()}")
+    v = installe()
+    print("Transcription: " + (f"whisper.cpp {v['tag']} ({v['backend']}), default model {v['modele_conseille']}" if v
+                               else "engine not installed yet (built on the first recording, or: python3 outils/transcrire.py --installer)"))
 
 
 def lire(uid):

@@ -1,14 +1,17 @@
 #!/bin/bash
 # Makes the 4 Jñānakośa skills visible to Claude Code and Codex, as links to this folder (a `git pull` updates them).
-# Never overwrites a skill that does not belong to this kit. Never deletes anything: with --force, a foreign
-# skill of the same name is moved to the macOS Bin (recoverable), only after you asked for it.
+# For macOS and Linux (Windows: installer.ps1). Never overwrites a skill that does not belong to this kit.
+# Never deletes anything: with --force, a foreign skill of the same name is moved to the Bin (macOS `trash`,
+# Linux `gio trash`), or else to ~/.config/jnanakosha/replaced/, only after you asked for it.
 set -e
 KIT="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p ~/.agents/skills ~/.claude/skills ~/.config/jnanakosha
 echo "$KIT" > ~/.config/jnanakosha/kit
 
-to_bin() {  # move to the Bin instead of deleting
-  if command -v trash >/dev/null; then trash "$1"; else mv "$1" ~/.Trash/"$(basename "$1")-$(date +%s)"; fi
+to_bin() {  # move aside instead of deleting
+  if command -v trash >/dev/null; then trash "$1"
+  elif command -v gio >/dev/null && gio trash "$1" 2>/dev/null; then :
+  else mkdir -p ~/.config/jnanakosha/replaced && mv "$1" ~/.config/jnanakosha/replaced/"$(basename "$1")-$(date +%s)"; fi
 }
 
 for s in jnanakosha jnanakosha-setup jnanakosha-add jnanakosha-voice; do
