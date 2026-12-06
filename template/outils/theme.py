@@ -1,11 +1,11 @@
-"""Theme pages and catalogue of Kośa.
+"""Theme pages and catalogue of Jñānakośa.
 
   python3 outils/theme.py dossier THEME        print the theme's fiches, numbered [F1], [F2]..., to write the page
   python3 outils/theme.py ecrire THEME page.md save the page ([Fn] references checked, list of sources added)
   python3 outils/theme.py catalogue            rebuild bibliotheque/CATALOGUE.md
   python3 outils/theme.py nouveau CLE "description"   add a theme
 
-The pages themselves are written in French (Kośa's data format); messages are in English.
+The pages themselves are written in French (Jñānakośa's data format); messages are in English.
 """
 import re
 import sys
@@ -79,7 +79,7 @@ def catalogue():
     par_theme = Counter(t for v in idx.values() for t in v["themes"])
     par_dossier = Counter(v["source"].rsplit("/", 1)[0] for v in idx.values())
     niveaux = c.get("confiance", {})
-    L = [f"# Catalogue de Kośa « {c.get('nom', '')} »", "", f"_{c.get('domaine', '')}. Mis à jour le {date.today()} : "
+    L = [f"# Catalogue de Jñānakośa « {c.get('nom', '')} »", "", f"_{c.get('domaine', '')}. Mis à jour le {date.today()} : "
          f"{len({v['source'] for v in idx.values()})} sources, {len(idx)} fiches._", "",
          "## Comment chercher", "",
          "1. Ce catalogue → la page du thème (`themes/<theme>.md`) → les fiches citées → la source d'origine pour vérifier.",

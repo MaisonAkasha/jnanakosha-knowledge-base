@@ -1,23 +1,23 @@
 ---
-name: kosha
-description: "Query the user's Kośa, a local library of knowledge sources (books, courses, studies, articles, videos, notes) organised in layers, to write an article, post, script or answer in the user's voice, or to fact-check a claim, using only those sources. Kośa is a source library, not the user's project/memory system. Use when the user says /kosha, « regarde dans Kośa », « d'après mes sources », « d'après Kośa », or « est-ce que c'est vrai que… » about Kośa's field."
+name: jnanakosha
+description: "Query the user's Jñānakośa, a local library of knowledge sources (books, courses, studies, articles, videos, notes) organised in layers, to write an article, post, script or answer in the user's voice, or to fact-check a claim, using only those sources. Jñānakośa is a source library, not the user's project/memory system. Use when the user says /jnanakosha, « regarde dans Jñānakośa », « d'après mes sources », « d'après Jñānakośa », or « est-ce que c'est vrai que… » about Jñānakośa's field."
 ---
 
-# Kośa: write, answer, fact-check
+# Jñānakośa: write, answer, fact-check
 
-`K=$(cat ~/.config/kosha/path)`. Without this file there is no Kośa yet: offer `/kosha-setup`. Read `$K/kosha.json`: name, field, trust levels, voice skill (`voix`), and `nommer_auteurs_en_public`. If `$K` has an online repository (`git -C "$K" remote` not empty), run `git -C "$K" pull -q` first.
+`K=$(cat ~/.config/jnanakosha/path)`. Without this file there is no Jñānakośa yet: offer `/jnanakosha-setup`. Read `$K/jnanakosha.json`: name, field, trust levels, voice skill (`voix`), and `nommer_auteurs_en_public`. If `$K` has an online repository (`git -C "$K" remote` not empty), run `git -C "$K" pull -q` first.
 
-Kośa is a library of sources only. Do not mix it up with the user's projects, notes or memory folders: facts come from `$K`, nowhere else.
+Jñānakośa is a library of sources only. Do not mix it up with the user's projects, notes or memory folders: facts come from `$K`, nowhere else.
 
 Talk to the user in their language, simply.
 
 ## Three uses
 
 Infer the use from the request:
-1. **Write** (article, post, carousel, script, newsletter, email, handout): the substance comes from Kośa, the form from the voice skill.
+1. **Write** (article, post, carousel, script, newsletter, email, handout): the substance comes from Jñānakośa, the form from the voice skill.
 2. **Answer** a question: a clear answer, in the user's voice, practical rule first.
 3. **Fact-check** (« est-ce vrai que… »): a verdict first, then the explanation.
-   - The verdict is one of: **Vrai**, **Faux**, **Ça dépend**, or **Kośa n'en parle pas** (or the same in the user's language).
+   - The verdict is one of: **Vrai**, **Faux**, **Ça dépend**, or **Jñānakośa n'en parle pas** (or the same in the user's language).
    - For « Ça dépend », give the conditions.
    - End with the accurate sentence, as the user could say it.
 
@@ -37,9 +37,9 @@ Search **each** claim before writing it, including every new term the user adds 
 
 ## Write
 
-- **Load the voice skill** named in `kosha.json` (`my-voice` by default) and follow it fully: tone, words, form, format, « Corrections apprises ». If it does not exist, write simply and offer `/kosha-voice`.
-- **Kośa only.** Every fact, figure, threshold or example comes from Kośa. Never general knowledge, the web or memory, even flagged as such.
-- **A point without a source is not written.** Tell the user clearly what is missing, and offer to add it with `/kosha-add`.
+- **Load the voice skill** named in `jnanakosha.json` (`my-voice` by default) and follow it fully: tone, words, form, format, « Corrections apprises ». If it does not exist, write simply and offer `/jnanakosha-voice`.
+- **Jñānakośa only.** Every fact, figure, threshold or example comes from Jñānakośa. Never general knowledge, the web or memory, even flagged as such.
+- **A point without a source is not written.** Tell the user clearly what is missing, and offer to add it with `/jnanakosha-add`.
 - **Rephrase, never copy**: sources are often paid content. A short quote only if the user asks for it, and checked in the source.
 - **Sources that differ**: trust 1 comes first. In the text, do not write « opinions differ ». Explain what it depends on (level, context, special case) in an « À comprendre » box, then give the practical rule.
 - **Author names**: if `nommer_auteurs_en_public` is `false`, no author or source title in the text: it is written as the user's own method. Otherwise cite them as the user wishes.
@@ -48,5 +48,5 @@ Search **each** claim before writing it, including every new term the user adds 
 ## Learn from each use
 
 - When the user corrects the form of a text (a word, a tone, a length), add a dated line to « Corrections apprises » in the voice skill. Tell them in one line.
-- When they correct the substance, or bring a fact absent from Kośa, offer to save it as a trust-1 note with `/kosha-add`, so the next answer takes it into account.
+- When they correct the substance, or bring a fact absent from Jñānakośa, offer to save it as a trust-1 note with `/jnanakosha-add`, so the next answer takes it into account.
 - Never modify `sources/` yourself.

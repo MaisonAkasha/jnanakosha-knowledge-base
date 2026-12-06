@@ -1,4 +1,4 @@
-"""Shared helpers for the Kośa tools. The knowledge base is the parent folder of outils/.
+"""Shared helpers for the Jñānakośa tools. The knowledge base is the parent folder of outils/.
 
 Everything here is local and uses the Python standard library only.
 """
@@ -13,7 +13,7 @@ SOURCES = RACINE / "sources"
 BIB = RACINE / "bibliotheque"
 INDEX = BIB / "fiches.json"
 A_REFAIRE = BIB / "themes-a-refaire.json"
-CONFIG = RACINE / "kosha.json"
+CONFIG = RACINE / "jnanakosha.json"
 TAILLE_PARTIE = 4000  # words: above this, a source is split into several units to summarise
 
 # Position markers written into source texts: a PDF page, or a moment in a transcribed recording.
@@ -21,7 +21,7 @@ MARQUEUR = re.compile(r"<!-- (page|time) ([0-9:]+) -->")
 DECOUPE = r"(?=<!-- (?:page|time) [0-9:]+ -->)"
 
 # Where the local engines (whisper.cpp, the PDF reader) live: per user, never system-wide.
-MOTEUR = Path(os.environ.get("KOSHA_HOME") or Path.home() / ".local" / "share" / "kosha-knowledge-base")
+MOTEUR = Path(os.environ.get("JNANAKOSHA_HOME") or Path.home() / ".local" / "share" / "jnanakosha-knowledge-base")
 
 
 def config():

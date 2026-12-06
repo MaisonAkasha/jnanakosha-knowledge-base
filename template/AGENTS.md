@@ -1,6 +1,6 @@
-# Kośa
+# Jñānakośa
 
-A personal knowledge base of sources (books, courses, studies, articles, videos, notes), organised in layers so an agent can write and fact-check without inventing anything. Name, field, themes and trust levels are in `kosha.json`. Kośa is a library of sources, not a project or memory system: do not store tasks, plans or personal notes about work here unless they are a source.
+A personal knowledge base of sources (books, courses, studies, articles, videos, notes), organised in layers so an agent can write and fact-check without inventing anything. Name, field, themes and trust levels are in `jnanakosha.json`. Jñānakośa is a library of sources, not a project or memory system: do not store tasks, plans or personal notes about work here unless they are a source.
 
 ## The layers (go down, never reread everything)
 
@@ -20,8 +20,8 @@ A personal knowledge base of sources (books, courses, studies, articles, videos,
 
 ## Rules
 
-- Nothing outside Kośa: a point without a source is not written; say so.
+- Nothing outside Jñānakośa: a point without a source is not written; say so.
 - Check the original source before quoting a figure or a sentence.
 - Rephrase, never copy whole passages.
 - Trust 1 first, trust 3 only as a complement.
-- Skills: `/kosha` (write, answer, fact-check), `/kosha-add` (add sources), `/kosha-voice` (the way to write).
+- Skills: `/jnanakosha` (write, answer, fact-check), `/jnanakosha-add` (add sources), `/jnanakosha-voice` (the way to write).

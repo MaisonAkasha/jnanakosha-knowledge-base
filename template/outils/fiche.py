@@ -8,7 +8,7 @@ fiche.json, written by the agent after reading the unit (python3 outils/etat.py 
  "idees": [{"idee": "one key idea in one sentence", "citation": "EXACT passage of the text, 8 to 35 words"}],
  "chiffres": [{"chiffre": "the figure as written", "contexte": "what it applies to", "citation": "exact passage that holds this figure"}],
  "nuances": ["conditions, exceptions, warnings given by the author"],
- "themes": ["1 to 5 keys taken from kosha.json"],
+ "themes": ["1 to 5 keys taken from jnanakosha.json"],
  "niveau": "debutant | intermediaire | avance | tous",
  "mots_cles": ["5 to 12 words a reader would type to find this content"]
 }

@@ -1,4 +1,4 @@
-"""Where Kośa stands, and reading one unit to summarise.
+"""Where Jñānakośa stands, and reading one unit to summarise.
 
   python3 outils/etat.py            what is left to do (units without a fiche, themes to redo)
   python3 outils/etat.py lire UID   print the text of a unit (a source, or a part of a long source)
@@ -13,7 +13,7 @@ def etat():
     idx = lire_index()
     tout = unites()
     reste = [u for u in tout if u[0] not in idx]
-    print(f"Kośa « {c.get('nom', '')} »: {len({u[1] for u in tout})} sources, {len(idx)} fiches, {len(c.get('themes', {}))} themes.")
+    print(f"Jñānakośa « {c.get('nom', '')} »: {len({u[1] for u in tout})} sources, {len(idx)} fiches, {len(c.get('themes', {}))} themes.")
     if reste:
         print(f"\n{len(reste)} unit(s) to summarise (UID · words · confiance):")
         for uid, _, meta, corps in reste:

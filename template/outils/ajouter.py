@@ -1,4 +1,4 @@
-"""Add a source to Kośa. The original text is kept as is, never rewritten.
+"""Add a source to Jñānakośa. The original text is kept as is, never rewritten.
 
   python3 outils/ajouter.py --pdf book.pdf   --titre "..." --auteur "..." [--confiance 1]
   python3 outils/ajouter.py --url https://... [--titre ...] [--auteur ...]
@@ -186,8 +186,8 @@ def main():
     ap.add_argument("--date", default="")
     ap.add_argument("--confiance", type=int, default=2, choices=[1, 2, 3])
     ap.add_argument("--remplacer", action="store_true")
-    ap.add_argument("--langue", help="language spoken in the recording (default: 'langue' of kosha.json, else fr; 'auto' to detect)")
-    ap.add_argument("--modele", choices=["base", "small"], help="whisper model (default: 'modele_transcription' of kosha.json, else base)")
+    ap.add_argument("--langue", help="language spoken in the recording (default: 'langue' of jnanakosha.json, else fr; 'auto' to detect)")
+    ap.add_argument("--modele", choices=["base", "small"], help="whisper model (default: 'modele_transcription' of jnanakosha.json, else base)")
     a = ap.parse_args()
 
     if a.pdf:

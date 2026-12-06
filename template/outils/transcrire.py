@@ -5,7 +5,7 @@
   python3 outils/transcrire.py <file> [--langue fr] [--modele base|small]   print the transcript
 
 On first use it builds whisper.cpp from a pinned, checksum-verified release into
-~/.local/share/kosha-knowledge-base/ (or $KOSHA_HOME). No admin password, nothing system-wide.
+~/.local/share/jnanakosha-knowledge-base/ (or $JNANAKOSHA_HOME). No admin password, nothing system-wide.
 Needs: Xcode command line tools (clang, make), curl, an internet connection the first time only.
 cmake is taken from PATH, or installed from its official PyPI wheel into a private venv (hash-pinned).
 """

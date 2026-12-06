@@ -1,17 +1,17 @@
 #!/bin/bash
-# Makes the 4 Kośa skills visible to Claude Code and Codex, as links to this folder (a `git pull` updates them).
+# Makes the 4 Jñānakośa skills visible to Claude Code and Codex, as links to this folder (a `git pull` updates them).
 # Never overwrites a skill that does not belong to this kit. Never deletes anything: with --force, a foreign
 # skill of the same name is moved to the macOS Bin (recoverable), only after you asked for it.
 set -e
 KIT="$(cd "$(dirname "$0")" && pwd)"
-mkdir -p ~/.agents/skills ~/.claude/skills ~/.config/kosha
-echo "$KIT" > ~/.config/kosha/kit
+mkdir -p ~/.agents/skills ~/.claude/skills ~/.config/jnanakosha
+echo "$KIT" > ~/.config/jnanakosha/kit
 
 to_bin() {  # move to the Bin instead of deleting
   if command -v trash >/dev/null; then trash "$1"; else mv "$1" ~/.Trash/"$(basename "$1")-$(date +%s)"; fi
 }
 
-for s in kosha kosha-setup kosha-add kosha-voice; do
+for s in jnanakosha jnanakosha-setup jnanakosha-add jnanakosha-voice; do
   for d in ~/.agents/skills ~/.claude/skills; do
     target="$d/$s"
     if [ "$target" -ef "$KIT" ]; then echo "Skipped $target: it is the kit folder itself."; continue; fi
@@ -27,4 +27,4 @@ for s in kosha kosha-setup kosha-add kosha-voice; do
   done
 done
 
-echo "Kośa installed. Restart Claude Code (or Codex) and type: /kosha-setup"
+echo "Jñānakośa installed. Restart Claude Code (or Codex) and type: /jnanakosha-setup"

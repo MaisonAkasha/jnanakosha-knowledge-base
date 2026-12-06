@@ -1,11 +1,11 @@
 ---
-name: kosha-add
-description: "Add sources to the user's Kośa knowledge base (PDF, e-book, web page, audio, video, text, note): local transcription with whisper.cpp, fiches with quotes checked word for word, then the themes touched and the map are redone. Kośa is a source library, separate from the user's project/memory system. Use when the user says /kosha-add, « ajoute ça à Kośa », « mets à jour Kośa », or drops files or links to add as sources."
+name: jnanakosha-add
+description: "Add sources to the user's Jñānakośa knowledge base (PDF, e-book, web page, audio, video, text, note): local transcription with whisper.cpp, fiches with quotes checked word for word, then the themes touched and the map are redone. Jñānakośa is a source library, separate from the user's project/memory system. Use when the user says /jnanakosha-add, « ajoute ça à Jñānakośa », « mets à jour Jñānakośa », or drops files or links to add as sources."
 ---
 
-# Add to Kośa
+# Add to Jñānakośa
 
-`K=$(cat ~/.config/kosha/path)`. Without this file there is no Kośa yet: run `kosha-setup`. Every command runs in `$K`. Original texts are never modified. Everything runs on this computer: sources and recordings never leave it.
+`K=$(cat ~/.config/jnanakosha/path)`. Without this file there is no Jñānakośa yet: run `jnanakosha-setup`. Every command runs in `$K`. Original texts are never modified. Everything runs on this computer: sources and recordings never leave it.
 
 ## 1. What is added
 
@@ -13,7 +13,7 @@ For each item, determine these 4 things, and ask only what is unclear:
 - **the type**: PDF, link, audio or video, pasted text, folder of files;
 - **the title**;
 - **the author**;
-- **the trust level**, with the definitions of levels 1, 2 and 3 read in `kosha.json`. A note or correction from the user is 1.
+- **the trust level**, with the definitions of levels 1, 2 and 3 read in `jnanakosha.json`. A note or correction from the user is 1.
 
 Pasted text in the conversation: first write it to `tmp/<title>.md`.
 
@@ -44,7 +44,7 @@ For each unit:
    - the key ideas, one sentence each, with the exact quote that proves it (8 to 35 words, **copied character for character**, without the `<!-- page -->` or `<!-- time -->` markers);
    - the exact figures, never rounded, each with a quote that contains the figure;
    - the nuances and conditions given by the author;
-   - 1 to 5 themes **taken from `kosha.json`**;
+   - 1 to 5 themes **taken from `jnanakosha.json`**;
    - the level;
    - 5 to 12 keywords, including synonyms and the English or French equivalent of key terms (this is what makes the keyword search find the fiche).
 
@@ -83,5 +83,5 @@ Short report to the user:
 ## Rules
 
 - Never rewrite a file of `sources/`. To correct or complete, add a note from the user (`--dossier notes --confiance 1`): the fiches will show both.
-- Never copy a key, a password or personal data from the conversation into Kośa.
+- Never copy a key, a password or personal data from the conversation into Jñānakośa.
 - A quote not checked by `fiche.py` must never appear as a quote.

@@ -1,4 +1,4 @@
-"""Search Kośa by keywords: original sources and fiches. Free, local, standard library only.
+"""Search Jñānakośa by keywords: original sources and fiches. Free, local, standard library only.
 
   python3 outils/chercher.py "my question" [-n 10] [--confiance 2] [--ou tout|sources|fiches] [--complet]
   python3 outils/chercher.py "my question" --large      also matches word families (respir -> respiration, respiratoire...)
@@ -132,7 +132,7 @@ def chercher(q, n, conf_max, ou, large, complet):
     if ou in ("tout", "fiches"):
         ps += list(passages_fiches())
     if not ps:
-        sys.exit("Kośa has no source yet (or none in this layer).")
+        sys.exit("Jñānakośa has no source yet (or none in this layer).")
     phrases = [sans_accents(x) for x in re.findall(r'"([^"]+)"', q)]
     termes = list(dict.fromkeys(mots(q)))
     if not termes:

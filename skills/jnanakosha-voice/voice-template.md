@@ -5,7 +5,7 @@ Recopie ce modèle dans `~/.agents/skills/my-voice/SKILL.md` et remplis chaque s
 ```markdown
 ---
 name: my-voice
-description: "Écrit comme <Prénom> : <3 traits clés, ex. direct, tutoiement, phrases courtes>. Use whenever writing a text for <Prénom> (article, post, carrousel, script, newsletter, mail, message), and every time /kosha writes."
+description: "Écrit comme <Prénom> : <3 traits clés, ex. direct, tutoiement, phrases courtes>. Use whenever writing a text for <Prénom> (article, post, carrousel, script, newsletter, mail, message), and every time /jnanakosha writes."
 ---
 
 # La voix de <Prénom>

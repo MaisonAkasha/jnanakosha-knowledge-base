@@ -1,11 +1,11 @@
 ---
-name: kosha-voice
-description: "Interview in the grill-me style (at least 20 questions, with real text samples) that creates the user's writing skill `my-voice`, used by Kośa (the user's local knowledge base of sources) for every text it writes. Use when the user says /kosha-voice, « apprends ma façon d'écrire », « crée mon skill d'écriture », or after /kosha-setup."
+name: jnanakosha-voice
+description: "Interview in the grill-me style (at least 20 questions, with real text samples) that creates the user's writing skill `my-voice`, used by Jñānakośa (the user's local knowledge base of sources) for every text it writes. Use when the user says /jnanakosha-voice, « apprends ma façon d'écrire », « crée mon skill d'écriture », or after /jnanakosha-setup."
 ---
 
 # Create the user's voice
 
-Goal: a `my-voice` skill that writes like the user, so well that they could publish the text without touching it. Kośa gives the substance (the facts), `my-voice` gives the form (tone, words, rhythm).
+Goal: a `my-voice` skill that writes like the user, so well that they could publish the text without touching it. Jñānakośa gives the substance (the facts), `my-voice` gives the form (tone, words, rhythm).
 
 The interview is held in the user's language. The question bank and the skill template are in French: translate them on the fly if the user writes in another language.
 
@@ -43,14 +43,14 @@ Ask **at least 20 questions** in total, taken from [questions.md](questions.md),
 
    Show this analysis in 6 to 10 lines, then ask the questions. Your recommendations rest on it.
 3. **Rounds 2 to 5.** Tone, form, words, substance, formats (see [questions.md](questions.md)).
-4. **The test.** Write 2 short texts in the voice found, on a Kośa subject (or its field): a post and the start of an article or script. Ask what sounds wrong, word by word. Fix and start again until the user says « c'est moi ». Each correction becomes a rule.
+4. **The test.** Write 2 short texts in the voice found, on a Jñānakośa subject (or its field): a post and the start of an article or script. Ask what sounds wrong, word by word. Fix and start again until the user says « c'est moi ». Each correction becomes a rule.
 5. **The skill.** Write `~/.agents/skills/my-voice/SKILL.md` from the template [voice-template.md](voice-template.md). Also write `~/.agents/skills/my-voice/exemples.md` with their best texts, the ones they validated as « très moi ». Then make the skill visible to agents, without overwriting anything:
    ```bash
    mkdir -p ~/.claude/skills
    [ -e ~/.claude/skills/my-voice ] || ln -s ~/.agents/skills/my-voice ~/.claude/skills/my-voice
    ```
    If a `my-voice` skill (or `~/.claude/skills/my-voice`) already exists, show what changes and ask before replacing it; an old version goes to the Bin (`trash`), never deleted for good.
-6. **Connect to Kośa.** In `kosha.json` (folder: `cat ~/.config/kosha/path`), check that `"voix"` is `"my-voice"`.
+6. **Connect to Jñānakośa.** In `jnanakosha.json` (folder: `cat ~/.config/jnanakosha/path`), check that `"voix"` is `"my-voice"`.
 
 ## Rules
 
