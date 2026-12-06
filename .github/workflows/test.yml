@@ -16,10 +16,13 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
-      JNANAKOSHA_HOME: ${{ runner.temp }}/engine
       PYTHONIOENCODING: utf-8
     steps:
       - uses: actions/checkout@v4
+
+      - name: Engine folder in the runner's temp space
+        shell: bash
+        run: echo "JNANAKOSHA_HOME=$RUNNER_TEMP/engine" >> "$GITHUB_ENV"
 
       - uses: actions/setup-python@v5
         with:
