@@ -121,7 +121,7 @@ def trouver_cmake(tmp):
 def construire(options, backend):
     """Build whisper-cli from the pinned source. Source, build tree and cmake stay in a temporary folder."""
     if not (shutil.which("make") and (shutil.which("c++") or shutil.which("g++") or shutil.which("clang++"))):
-        raise OSError("no C++ compiler or make (macOS: xcode-select --install; Debian/Ubuntu: sudo apt install build-essential)")
+        raise OSError("no C++ compiler or make (macOS: xcode-select --install; Debian/Ubuntu: the build-essential package)")
     archive = telecharger(WHISPER_URL, MOTEUR / "downloads" / f"whisper.cpp-{WHISPER_TAG}.tar.gz", WHISPER_SHA256)
     binaire = MOTEUR / "bin" / f"whisper-cli{EXE}"
     with tempfile.TemporaryDirectory(dir=MOTEUR, prefix="build-") as tmp:

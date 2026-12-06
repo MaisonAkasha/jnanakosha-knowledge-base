@@ -60,7 +60,7 @@ You need [Claude Code](https://claude.com/claude-code) (or Codex), `git` and Pyt
 ### Linux
 
 1. Same folder, then `bash installer.sh`.
-2. For audio and video: a C++ compiler and make (`sudo apt install build-essential` on Debian/Ubuntu). With an NVIDIA GPU and the CUDA toolkit (`nvcc`), whisper.cpp is built with CUDA; with the Vulkan SDK (`glslc`), with Vulkan; otherwise for the CPU. Without a compiler, the official prebuilt CPU binary is used. `ffmpeg` (`sudo apt install ffmpeg`) adds every audio and video format.
+2. For audio and video: a C++ compiler and make (the `build-essential` package on Debian/Ubuntu, from your package manager; optional, see below). With an NVIDIA GPU and the CUDA toolkit (`nvcc`), whisper.cpp is built with CUDA; with the Vulkan SDK (`glslc`), with Vulkan; otherwise for the CPU. Without a compiler, the official prebuilt CPU binary is used. `ffmpeg` (from your package manager) adds every audio and video format.
 
 ### Windows
 
