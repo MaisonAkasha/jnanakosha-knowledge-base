@@ -74,6 +74,31 @@ def main():
     verifie("<!-- time 00:00:00 -->" in voix, "transcript carries a time marker")
     lancer(PY, o / "transcrire.py", "--verifier", cwd=k)
 
+    # GPU engines: prove the CPU fallback. The first whisper-cli call is made to fail as if the GPU were unusable;
+    # transcrire.py must retry with -ng (CPU) and still return the text.
+    r = lancer(PY, "-c", f"""
+import sys, json, subprocess; sys.path.insert(0, r'{o}')
+import transcrire
+v = transcrire.installe()
+print('backend', v['backend'])
+vrai = subprocess.run
+appels = []
+def faux(cmd, *a, **kw):
+    if cmd and cmd[0] == v['binaire']:
+        appels.append(list(cmd))
+        if '-ng' not in cmd:
+            return subprocess.CompletedProcess(cmd, 1, '', 'simulated: GPU not usable')
+    return vrai(cmd, *a, **kw)
+v_force = dict(v, backend='metal' if v['backend'].startswith('cpu') else v['backend'])
+transcrire.installer_moteur = lambda *a, **k: v_force
+transcrire.subprocess.run = faux
+texte, meta = transcrire.transcrire(r'{FIX / 'voix.wav'}', 'fr', 'base')
+print(json.dumps({{'meta': meta, 'appels': len(appels), 'ng': '-ng' in appels[-1], 'texte': texte[:120]}}, ensure_ascii=False))
+""", cwd=k)
+    res = json.loads(r.stdout.strip().splitlines()[-1])
+    verifie(res["appels"] == 2 and res["ng"] and "ran on CPU" in res["meta"]["transcription"]
+            and "respiration" in plat(res["texte"]), "GPU failure falls back to the CPU (-ng) and still transcribes")
+
     # Keyword search finds the right passage.
     r = lancer(PY, o / "chercher.py", "rétention débutant secondes", "--mots", "-n", "1", cwd=k)
     verifie("livre-du-souffle.md (page 2" in r.stdout, "keyword search: page 2 of the PDF first")
