@@ -1,0 +1,80 @@
+name: test
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest, macos-13]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      JNANAKOSHA_HOME: ${{ runner.temp }}/engine
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # --- Installers (runners are throwaway machines: the real home folder is used) ---
+      - name: installer.sh (macOS, Linux)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.claude/skills/jnanakosha-voice && echo foreign > ~/.claude/skills/jnanakosha-voice/SKILL.md
+          bash installer.sh | tee out1.txt
+          grep -q "does not belong to this kit" out1.txt
+          test "$(cat ~/.claude/skills/jnanakosha-voice/SKILL.md)" = foreign       # foreign skill left untouched
+          for s in jnanakosha jnanakosha-setup jnanakosha-add jnanakosha-voice; do test -L ~/.agents/skills/$s; done
+          bash installer.sh --force
+          test -L ~/.claude/skills/jnanakosha-voice                                # replaced by our link...
+          ls ~/.config/jnanakosha/replaced/ 2>/dev/null || echo "(moved to the Bin)" # ...the foreign one moved aside
+          bash installer.sh | tee out2.txt
+          ! grep -q "does not belong" out2.txt                                      # second run: nothing to do
+          test "$(cat ~/.config/jnanakosha/kit)" = "$PWD"
+
+      - name: installer.ps1 with PowerShell 7 (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $f = Join-Path $HOME '.claude\skills\jnanakosha-voice'
+          New-Item -ItemType Directory -Force -Path $f | Out-Null
+          Set-Content (Join-Path $f 'SKILL.md') 'foreign'
+          $out = pwsh -NoProfile -File installer.ps1 | Out-String
+          Write-Host $out
+          if ($out -notmatch 'does not belong to this kit') { throw 'no warning for the foreign skill' }
+          if ((Get-Content (Join-Path $f 'SKILL.md')) -ne 'foreign') { throw 'foreign skill was changed' }
+          foreach ($s in 'jnanakosha','jnanakosha-setup','jnanakosha-add','jnanakosha-voice') {
+            $j = Get-Item (Join-Path $HOME ".agents\skills\$s")
+            if ($j.LinkType -ne 'Junction') { throw "$s is not a junction" }
+            if (-not (Test-Path (Join-Path $j.FullName 'SKILL.md'))) { throw "$s junction does not reach SKILL.md" }
+          }
+
+      - name: installer.ps1 with Windows PowerShell 5.1 (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          powershell -NoProfile -ExecutionPolicy Bypass -File installer.ps1 -Force
+          $j = Get-Item (Join-Path $HOME '.claude\skills\jnanakosha-voice')
+          if ($j.LinkType -ne 'Junction') { throw 'foreign skill not replaced by -Force' }
+          if (-not (Test-Path (Join-Path $HOME '.config\jnanakosha\replaced'))) { throw 'foreign skill not moved aside' }
+          $out = powershell -NoProfile -ExecutionPolicy Bypass -File installer.ps1 | Out-String
+          Write-Host $out
+          if ($out -match 'does not belong') { throw 'second run should find everything in place' }
+
+      # --- Knowledge base end to end ---
+      - name: End-to-end test (text, PDF, audio, search, meaning index, state)
+        shell: bash
+        run: python tests/ci_test.py "$RUNNER_TEMP/kb"
