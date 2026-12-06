@@ -53,7 +53,9 @@ def coeurs_physiques():
         s = _sortie(["powershell", "-NoProfile", "-Command",
                      "(Get-CimInstance Win32_Processor | Measure-Object -Property NumberOfCores -Sum).Sum"], timeout=20)
         n = int(s) if s.isdigit() else 0
-    return n or os.cpu_count() or 4
+    logiques = os.cpu_count() or 4
+    # Virtual machines sometimes report one core for several virtual CPUs: then every CPU counts.
+    return n if n and n * 2 >= logiques else logiques
 
 
 def memoire_go():
