@@ -1,0 +1,17 @@
+{
+  "nom": "Ma Kośa",
+  "domaine": "Nutrition et entraînement pour les débutants",
+  "langue": "fr",
+  "voix": "my-voice",
+  "nommer_auteurs_en_public": false,
+  "modele_transcription": "base",
+  "confiance": {
+    "1": "Mes sources de référence (livres, formations payées) et mes propres notes",
+    "2": "Articles sérieux et sources reconnues",
+    "3": "Blogs, contenus marketing : seulement en complément"
+  },
+  "themes": {
+    "bases": "les principes de base du domaine",
+    "erreurs-courantes": "les erreurs et idées reçues les plus fréquentes"
+  }
+}

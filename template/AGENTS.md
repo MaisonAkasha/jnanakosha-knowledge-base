@@ -1,0 +1,27 @@
+# Kośa
+
+A personal knowledge base of sources (books, courses, studies, articles, videos, notes), organised in layers so an agent can write and fact-check without inventing anything. Name, field, themes and trust levels are in `kosha.json`. Kośa is a library of sources, not a project or memory system: do not store tasks, plans or personal notes about work here unless they are a source.
+
+## The layers (go down, never reread everything)
+
+1. `bibliotheque/CATALOGUE.md`: the map (themes, number of sources, trust levels).
+2. `bibliotheque/themes/<theme>.md`: the synthesis of one theme, with [Fn] references to its fiches.
+3. `bibliotheque/fiches/`: one fiche per source (summary, ideas with quotes checked word for word and their page or time, exact figures, nuances). Index: `bibliotheque/fiches.json`.
+4. `sources/`: the original texts. Never modified. A correction is added as a note (`sources/notes/`, trust 1).
+
+## Tools (`python3 outils/<tool>.py`, standard library only, all local)
+
+- `ajouter.py`: adds a PDF, a web page, a text, or an audio/video file (transcribed locally by whisper.cpp).
+- `transcrire.py`: the local transcription engine (`--verifier`, `--installer`).
+- `etat.py`: what is left to summarise; `etat.py lire UID` prints one unit.
+- `fiche.py UID fiche.json`: saves a fiche and checks every quote in the original text.
+- `theme.py dossier|ecrire|catalogue|nouveau`: theme pages and catalogue.
+- `chercher.py "question"`: keyword search over sources and fiches (`--large` for word families).
+
+## Rules
+
+- Nothing outside Kośa: a point without a source is not written; say so.
+- Check the original source before quoting a figure or a sentence.
+- Rephrase, never copy whole passages.
+- Trust 1 first, trust 3 only as a complement.
+- Skills: `/kosha` (write, answer, fact-check), `/kosha-add` (add sources), `/kosha-voice` (the way to write).
